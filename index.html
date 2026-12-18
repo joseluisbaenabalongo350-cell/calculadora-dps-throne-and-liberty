@@ -261,7 +261,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:44px;border-top:1px solid 
 
   <section class="live" id="medidor" aria-label="Medidor DPS en vivo">
     <h2>Medidor DPS en vivo · Muñeco de entrenamiento</h2>
-    <p class="sub">Para usar jugando: deja esta página abierta en el móvil o el PC al lado de la PS5. Pulsa <strong>Empezar</strong>, pega tu rotación al muñeco en el juego y ve metiendo el daño total que te salga. Tu DPS real se calcula al momento, mientras pegas.</p>
+    <p class="sub">Para usar jugando en PC: pulsa <strong>Ventana flotante PC</strong> (Chrome o Edge) y el medidor se queda pequeño encima del juego mientras haces tu rotación. En PS5 deja esta página abierta en el móvil al lado de la consola. Pulsa <strong>Empezar</strong>, pega tu rotación al muñeco en el juego y ve metiendo el daño total que te salga. Tu DPS real se calcula al momento, mientras pegas.</p>
     <div class="live-grid">
       <div>
         <div class="seg" role="group" aria-label="Duración de la prueba" style="margin-bottom:16px">
@@ -279,6 +279,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:44px;border-top:1px solid 
           <button type="button" class="btn btn-ghost" id="liveReset">Reiniciar</button>
           <button type="button" class="btn btn-gold" id="liveSave">Guardar en el ranking</button>
           <button type="button" class="btn btn-teal" id="liveCopy">Copiar resultado</button>
+          <button type="button" class="btn btn-gold" id="pipBtn">🪟 Ventana flotante PC</button>
         </div>
         <div class="live-stats">
           <div class="live-stat"><b id="liveAvg">0</b><span>Daño medio por golpe</span></div>
@@ -926,6 +927,37 @@ renderLive();
 
 renderSkills();
 update();
+</script>
+
+<script>
+(function(){
+  var btn=document.getElementById('pipBtn');
+  if(!btn) return;
+  btn.addEventListener('click', async function(){
+    if(!('documentPictureInPicture' in window)){
+      alert('La ventana flotante funciona en Chrome o Edge en PC. Abre esta misma direccion en Chrome/Edge, pulsa Ventana flotante PC y pon el juego en modo ventana o ventana sin bordes.');
+      return;
+    }
+    try{
+      var medidor=document.getElementById('medidor');
+      var placeholder=document.createComment('medidor');
+      medidor.parentNode.insertBefore(placeholder, medidor);
+      var pip=await window.documentPictureInPicture.requestWindow({width:430,height:680});
+      pip.document.title='DPS en vivo · Throne and Liberty';
+      document.querySelectorAll('style').forEach(function(st){ pip.document.head.appendChild(st.cloneNode(true)); });
+      pip.document.body.style.margin='0';
+      pip.document.body.style.padding='10px';
+      pip.document.body.style.background='#0b1520';
+      pip.document.body.appendChild(medidor);
+      pip.addEventListener('pagehide', function(){
+        placeholder.parentNode.insertBefore(medidor, placeholder);
+        placeholder.remove();
+      });
+    }catch(e){
+      alert('No se pudo abrir la ventana flotante. Prueba en Chrome o Edge en PC, con el juego en ventana sin bordes.');
+    }
+  });
+})();
 </script>
 </body>
 </html>
